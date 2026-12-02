@@ -12,7 +12,7 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.engine import URL
 
 ESPERADAS = {"estudiantes": 1987, "actas_cursada": 26465, "examenes": 7300, "insc_cursada": 24479,
-             "insc_examen": 7428, "materias": 310, "nivelacion": 1614, "equivalencias": 580}
+             "insc_examen": 7428, "materias": 310, "nivelacion": 1527, "equivalencias": 580}
 
 def main():
     ap = argparse.ArgumentParser()
