@@ -1,7 +1,7 @@
 -- Q.2.A. Estudiantes -> estudiantes.csv
 -- Criterios: Población: carrera 19, sedes 2 y 3, cohortes 2015-2023, situación 1 (pendiente) o 2 (aceptada), con al menos una actividad. Sede de ingreso: la de la inscripción, salvo cambio a la Sede Central el mismo año del ingreso o antes (corrección de carga). Egreso: certificado 22, no anulado, anterior al corte.
 -- Resultado: 1.987 filas.
--- Reemplazar CLAVE_SECRETA (y NOMBRE_SEDE_* en q2_a) antes de ejecutar. Ver README.
+-- Reemplazar CLAVE_SECRETA (y NOMBRE_SEDE_* en q2_a) antes de ejecutar. Requiere la extensión pgcrypto. Ver README.
 SET search_path TO negocio, public;
 
 WITH poblacion AS (
@@ -21,7 +21,7 @@ WITH poblacion AS (
          OR EXISTS (SELECT 1 FROM negocio.vw_hist_academica h
                     WHERE h.alumno = a.alumno))
 )
-SELECT md5('CLAVE_SECRETA' || p.alumno::text) AS id_est,
+SELECT encode(hmac(p.alumno::text, 'CLAVE_SECRETA', 'sha256'), 'hex') AS id_est,
        p.cohorte,
        CASE
          WHEN p.ubicacion_inscripcion = 2 THEN 'NOMBRE_SEDE_CENTRAL'

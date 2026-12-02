@@ -1,7 +1,7 @@
 -- Q.2.B. Resultados de cursada -> actas_cursada.csv
 -- Criterios: Regularidades (origen R) y promociones (origen P), plan 28, registros activos, hasta el corte. resultado: A = regular/aprobado, R = libre/reprobado, U = ausente.
 -- Resultado: 26.465 filas.
--- Reemplazar CLAVE_SECRETA (y NOMBRE_SEDE_* en q2_a) antes de ejecutar. Ver README.
+-- Reemplazar CLAVE_SECRETA (y NOMBRE_SEDE_* en q2_a) antes de ejecutar. Requiere la extensión pgcrypto. Ver README.
 SET search_path TO negocio, public;
 
 WITH poblacion AS (
@@ -14,7 +14,7 @@ WITH poblacion AS (
     AND pa.anio_academico BETWEEN 2015 AND 2023
     AND pa.situacion_asp IN (1, 2)
 )
-SELECT md5('CLAVE_SECRETA' || p.alumno::text) AS id_est,
+SELECT encode(hmac(p.alumno::text, 'CLAVE_SECRETA', 'sha256'), 'hex') AS id_est,
        cm.elemento                     AS materia,
        vp.anio_academico::int          AS anio_academico,
        vp.periodos_lectivo_tipo_nombre AS tipo_periodo,

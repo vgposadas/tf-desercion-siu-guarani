@@ -1,7 +1,7 @@
 -- Q.2.C. Exámenes finales -> examenes.csv
 -- Criterios: Solo tipo Examen: las promociones salen de la consulta Q.2.B (no contarlas dos veces).
 -- Resultado: 7.300 filas.
--- Reemplazar CLAVE_SECRETA (y NOMBRE_SEDE_* en q2_a) antes de ejecutar. Ver README.
+-- Reemplazar CLAVE_SECRETA (y NOMBRE_SEDE_* en q2_a) antes de ejecutar. Requiere la extensión pgcrypto. Ver README.
 SET search_path TO negocio, public;
 
 WITH poblacion AS (
@@ -14,7 +14,7 @@ WITH poblacion AS (
     AND pa.anio_academico BETWEEN 2015 AND 2023
     AND pa.situacion_asp IN (1, 2)
 )
-SELECT md5('CLAVE_SECRETA' || p.alumno::text) AS id_est,
+SELECT encode(hmac(p.alumno::text, 'CLAVE_SECRETA', 'sha256'), 'hex') AS id_est,
        h.elemento               AS materia,
        h.anio_academico::int    AS anio_academico,
        h.fecha,
