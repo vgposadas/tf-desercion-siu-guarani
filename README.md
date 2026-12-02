@@ -1,4 +1,4 @@
-# Análisis de historias académicas de SIU Guarani mediante minería de datos
+# Trayectorias académicas y deserción universitaria: minería de datos y análisis de supervivencia sobre registros de SIU Guarani. Un estudio de caso
 
 Código del Trabajo Final de Grado de Ingeniería en Informática: análisis de la deserción de los ingresantes 2015-2023 a Ingeniería Agronómica con agrupamiento (K-means y Ward) y análisis de supervivencia (Kaplan-Meier, regresión de Cox y Random Survival Forest).
 
@@ -25,7 +25,7 @@ requirements.txt          Versiones de las bibliotecas (Python 3.12)
 1. **Extracción (solo lectura sobre una copia de SIU Guarani).** Ejecutar las consultas `sql/q2_*.sql` y exportar cada resultado a `datos/<nombre>.csv` (el nombre del archivo figura en la primera línea de cada consulta). Antes de ejecutarlas, reemplazar `CLAVE_SECRETA` por la clave de seudonimización, que se guarda fuera del repositorio.
 2. **Carga en la base de trabajo.** `python scripts/cargar_csv.py --carpeta datos` crea el esquema `tesis` y carga cada CSV en una tabla del mismo nombre, con un control de la cantidad de filas.
 3. **Configuración.** Copiar `config_local.ejemplo.py` como `notebooks/config_local.py` y completar los nombres de las sedes.
-4. **Análisis.** Ejecutar los notebooks en orden (01 a 06). Cada uno lee de la base de trabajo y guarda sus tablas en el esquema `tesis`; 06 no modifica la base.
+4. **Análisis.** Ejecutar los notebooks en orden (01 a 06). Cada uno lee de la base de trabajo y guarda sus tablas en el esquema `tesis`; 06 no modifica la base. Algunos notebooks (por ejemplo, 03) reemplazan tablas de las que depende la vista `pbi_estudiantes` del tablero: si la vista ya existe, borrarla antes (`DROP VIEW tesis.pbi_estudiantes;`) y volver a crearla al terminar (consulta Q.3.A de `sql/q3_tablero.txt`).
 5. **Tablero.** Crear la vista y las tablas de `sql/q3_tablero.txt` y abrir el archivo de Power BI Desktop conectado a la base de trabajo.
 
 ```bash
@@ -36,13 +36,21 @@ pip install -r requirements.txt
 
 ## Seudonimización
 
-Cada estudiante se identifica con un código (`id_est`) calculado a partir del identificador interno y de una clave secreta; no se extraen legajo, documento ni nombre. Las consultas usan `md5('CLAVE_SECRETA' || alumno)`, que es lo que se ejecutó en el trabajo. Para una nueva extracción se recomienda HMAC-SHA-256 (extensión `pgcrypto` de PostgreSQL):
+Cada estudiante se identifica con un código (`id_est`) calculado con **HMAC-SHA-256** a partir del identificador interno del alumno y de una clave secreta, con la función `hmac` de la extensión `pgcrypto` de PostgreSQL:
 
 ```sql
 encode(hmac(p.alumno::text, 'CLAVE_SECRETA', 'sha256'), 'hex') AS id_est
 ```
 
-Si se cambia la función, hay que cambiarla en **todas** las consultas, para que los códigos sigan uniendo las tablas.
+No se extraen legajo, documento ni nombre. Es una **seudonimización, no una anonimización**: con la clave y acceso al sistema se puede volver a vincular cada código con un estudiante, por lo que los datos siguen siendo datos personales (Ley N.º 25.326). La clave se gestiona con tres reglas:
+
+- **Custodia:** se guarda en un archivo local, fuera de la base de trabajo, de este repositorio y de la tesis. No se escribe en archivos `.sql` guardados y se borra el historial de consultas del cliente (por ejemplo, pgAdmin) después de usarla.
+- **Rotación:** se genera una clave nueva para cada nueva extracción, por ejemplo con `python -c "import secrets; print(secrets.token_hex(32))"`.
+- **Eliminación:** la clave se borra cuando concluye el uso académico de los datos.
+
+La misma función y la misma clave deben usarse en **todas** las consultas, para que los códigos unan las tablas.
+
+En una primera versión los códigos se calcularon con `md5('CLAVE_SECRETA' || alumno)`. Se reemplazaron por HMAC-SHA-256 sin volver a extraer los datos, con una correspondencia entre ambos códigos generada en la copia del sistema y eliminada después; los notebooks reprodujeron todos los resultados. En ese cambio se eliminaron de la tabla `nivelacion` 87 filas de 29 personas ajenas a la población (la consulta Q.2.G no tenía la condición de actividad, que ahora sí incluye).
 
 ## Reglas principales (detalle en el Capítulo IV de la tesis)
 
