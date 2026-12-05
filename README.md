@@ -1,4 +1,4 @@
-# Historias académicas y deserción universitaria: minería de datos y análisis de supervivencia sobre registros de SIU Guarani. Un estudio de caso
+# Deserción universitaria: minería de datos y análisis de supervivencia sobre historias académicas de SIU Guarani. Un estudio de caso
 
 Código del Trabajo Final de Grado de Ingeniería en Informática: análisis de la deserción de los ingresantes 2015-2023 a Ingeniería Agronómica con agrupamiento (K-means y Ward) y análisis de supervivencia (Kaplan-Meier, regresión de Cox y Random Survival Forest).
 
